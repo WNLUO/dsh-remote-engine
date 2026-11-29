@@ -32,6 +32,15 @@ const controller = engine.createRemoteController({
 
 ## 发布
 
-发布走 `dsh-mobile-plugin` 公开仓（WNLUO/dsh-mobile-plugin）的 OIDC 可信发布工作流，由主对话后续接入 workflow 并执行；本包自身不建 workflow、不本地 publish。
+发布走本仓的 npm trusted publishing（OIDC），由 `.github/workflows/publish.yml` 执行，不在本地手动 publish。
 
-测试：`cd packages/remote-engine && node --test test/*.test.cjs`，只监听 127.0.0.1。
+**前置人肉步骤（只做一次）**：在 npmjs.com 的 `dsh-remote-engine` 包设置里登记 GitHub Actions 受信任发布者，仓库填 `WNLUO/dsh-remote-engine`，工作流文件名填 `publish.yml`。登记前发布会因 OIDC 未授权而失败。
+
+发布步骤：
+
+1. 确认 `package.json` 版本已抬到位（例如 `0.1.0`）。
+2. 本地跑 `npm install --ignore-scripts --no-audit --no-fund` 和 `npm test`，全绿再打 tag。
+3. `git tag engine-v0.1.0 && git push origin engine-v0.1.0`，tag 推送触发发布工作流；工作流先核对 tag 与 `package.json` 版本一致，再安装依赖、跑测试、`npm publish --access public`。
+4. 也可在 Actions 页手动触发 `publish.yml`，输入与 `package.json` 一致的版本号（例如 `0.1.0`）。
+
+测试：先在本仓根目录跑 `npm install --ignore-scripts --no-audit --no-fund`，再跑 `node --test test/*.test.cjs`；测试只监听 127.0.0.1。
